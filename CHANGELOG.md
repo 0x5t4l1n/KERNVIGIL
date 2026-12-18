@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-rc.3
+
+- Security: application audit now sends only the program name from shell history, never arguments (GHSA-5c8g-73mx-7r92).
+
 ## 1.0.0-rc.2
 
 - Rebranded the project from AegisTrace to **KernVigil** (*Vigilance at the Core.*), updating CLI (`kernvigil`), systemd service (`kernvigil.service`), package names, environment variables (`KERNVIGIL_*`), Worker/D1 (`kernvigil-test` / `kernvigil.0d4y.dev`), and GHCR (`ghcr.io/0x5t4l1n/kernvigil`).

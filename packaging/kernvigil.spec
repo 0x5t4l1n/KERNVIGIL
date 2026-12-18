@@ -1,10 +1,10 @@
 Name: kernvigil
-Version: 1.0.0~rc2
+Version: 1.0.0~rc3
 Release: 1%{?dist}
 Summary: KernVigil endpoint telemetry agent
 License: MIT
 URL: https://github.com/0x5t4l1n/KernVigil
-Source0: kernvigil-1.0.0rc2.tar.gz
+Source0: kernvigil-1.0.0rc3.tar.gz
 BuildArch: noarch
 BuildRequires: python3-pip, python3-build, python3-setuptools, systemd-rpm-macros
 Requires: python3 >= 3.12, python3-psutil, systemd
@@ -14,7 +14,7 @@ Requires: python3 >= 3.12, python3-psutil, systemd
 Linux system and security telemetry for enrolled KernVigil endpoints.
 
 %prep
-%autosetup -n kernvigil-1.0.0rc2
+%autosetup -n kernvigil-1.0.0rc3
 %build
 python3 -m build --wheel --no-isolation
 %install

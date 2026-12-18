@@ -1,5 +1,5 @@
 pkgname=kernvigil
-pkgver=1.0.0rc2
+pkgver=1.0.0rc3
 pkgrel=1
 pkgdesc='KernVigil endpoint telemetry agent'
 arch=('any')

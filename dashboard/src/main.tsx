@@ -115,19 +115,19 @@ function Table({rows,columns,emptyText='No records yet.'}:{rows:Row[],columns?:R
     })}</tr>)}</tbody></table></div>
 }
 
-const RELEASE_BASE='https://github.com/0x5t4l1n/KernVigil/releases/download/v1.0.0-rc.2'
+const RELEASE_BASE='https://github.com/0x5t4l1n/KernVigil/releases/download/v1.0.0-rc.3'
 function buildInstallScript(url:string,code?:string,categories:string[]=['system']){
   const cats=categories.length?categories.join(' '):'system'
   return ['#!/bin/sh','set -eu',`WORKER_URL='${url}'`,`CODE='${code??''}'`,
     'echo "Installing KernVigil endpoint agent..."',
     'if command -v apt-get >/dev/null 2>&1; then',
-    `  curl -fsSLO '${RELEASE_BASE}/kernvigil_1.0.0.rc2_all.deb'`,
-    '  sudo apt-get install -y ./kernvigil_1.0.0.rc2_all.deb',
+    `  curl -fsSLO '${RELEASE_BASE}/kernvigil_1.0.0.rc3_all.deb'`,
+    '  sudo apt-get install -y ./kernvigil_1.0.0.rc3_all.deb',
     '  if [ -n "$CODE" ]; then printf "%s\\n" "$CODE" | sudo -u kernvigil kernvigil enroll --url "$WORKER_URL"; else sudo -u kernvigil kernvigil enroll --url "$WORKER_URL"; fi',
     `  sudo -u kernvigil kernvigil configure --enable ${cats}`,
     '  sudo systemctl enable --now kernvigil.service',
     'else',
-    `  python3 -m pip install --user '${RELEASE_BASE}/kernvigil-1.0.0rc2-py3-none-any.whl'`,
+    `  python3 -m pip install --user '${RELEASE_BASE}/kernvigil-1.0.0rc3-py3-none-any.whl'`,
     '  BIN="$(command -v kernvigil || echo "$HOME/.local/bin/kernvigil")"',
     '  STATE="$HOME/.local/share/kernvigil"',
     '  if [ -n "$CODE" ]; then printf "%s\\n" "$CODE" | "$BIN" --state "$STATE" enroll --url "$WORKER_URL"; else "$BIN" --state "$STATE" enroll --url "$WORKER_URL"; fi',
@@ -149,9 +149,9 @@ function InstallerCard({url,code,stepLabel}:{url?:string,code?:string,stepLabel?
   if(!url)return null
   const enrollArg=code?`printf '%s\\n' '${code}' | `:''
   const oneStep=distro==='deb'
-    ?`curl -fsSLO '${RELEASE_BASE}/kernvigil_1.0.0.rc2_all.deb' && sudo apt-get install -y './kernvigil_1.0.0.rc2_all.deb' && ${enrollArg}sudo -u kernvigil kernvigil enroll --url '${url}' && sudo systemctl enable --now kernvigil.service`
+    ?`curl -fsSLO '${RELEASE_BASE}/kernvigil_1.0.0.rc3_all.deb' && sudo apt-get install -y './kernvigil_1.0.0.rc3_all.deb' && ${enrollArg}sudo -u kernvigil kernvigil enroll --url '${url}' && sudo systemctl enable --now kernvigil.service`
     :distro==='pip'
-      ?`python3 -m pip install --user '${RELEASE_BASE}/kernvigil-1.0.0rc2-py3-none-any.whl' && ${enrollArg}kernvigil --state ~/.local/share/kernvigil enroll --url '${url}' && nohup kernvigil --state ~/.local/share/kernvigil run >/tmp/kernvigil.log 2>&1 &`
+      ?`python3 -m pip install --user '${RELEASE_BASE}/kernvigil-1.0.0rc3-py3-none-any.whl' && ${enrollArg}kernvigil --state ~/.local/share/kernvigil enroll --url '${url}' && nohup kernvigil --state ~/.local/share/kernvigil run >/tmp/kernvigil.log 2>&1 &`
       :`# Download kernvigil-install.sh below, share it with the user, and run:\nsh kernvigil-install.sh`
   const script=buildInstallScript(url,code)
   return <section>
@@ -160,9 +160,9 @@ function InstallerCard({url,code,stepLabel}:{url?:string,code?:string,stepLabel?
     <div className="actions">
       <button type="button" className="primary" onClick={()=>triggerDownload(script,'text/x-shellscript','kernvigil-install.sh')}><Download size={15}/> Download kernvigil-install.sh</button>
       <button type="button" onClick={()=>{void navigator.clipboard.writeText(oneStep);setCopied(true);setTimeout(()=>setCopied(false),2000)}}>{copied?'Copied!':'Copy command'}</button>
-      <a className="btn" href={`${RELEASE_BASE}/kernvigil_1.0.0.rc2_all.deb`} target="_blank" rel="noreferrer">DEB</a>
-      <a className="btn" href={`${RELEASE_BASE}/kernvigil-1.0.0rc2-py3-none-any.whl`} target="_blank" rel="noreferrer">Wheel</a>
-      <a className="btn" href="https://github.com/0x5t4l1n/KernVigil/releases/tag/v1.0.0-rc.2" target="_blank" rel="noreferrer">All packages</a>
+      <a className="btn" href={`${RELEASE_BASE}/kernvigil_1.0.0.rc3_all.deb`} target="_blank" rel="noreferrer">DEB</a>
+      <a className="btn" href={`${RELEASE_BASE}/kernvigil-1.0.0rc3-py3-none-any.whl`} target="_blank" rel="noreferrer">Wheel</a>
+      <a className="btn" href="https://github.com/0x5t4l1n/KernVigil/releases/tag/v1.0.0-rc.3" target="_blank" rel="noreferrer">All packages</a>
     </div>
     <label>Command preview <select value={distro} onChange={e=>setDistro(e.target.value as 'auto'|'deb'|'pip')}>
       <option value="auto">Universal auto-detect script (recommended)</option>
