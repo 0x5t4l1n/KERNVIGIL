@@ -154,16 +154,28 @@ class AgentTest(unittest.TestCase):
             items = collectors.processes(["*"], excluded=["keepassxc"])
         self.assertEqual([item["name"] for item in items], ["code"])
 
-    def test_sanitize_audit_text_redacts_secrets_and_drops_private_comms(self):
-        self.assertEqual(collectors.sanitize_audit_text("git status"), "git status")
-        self.assertEqual(
-            collectors.sanitize_audit_text("curl https://docs.example.com/api?token=secret123#frag"),
-            "curl https://docs.example.com/api",
-        )
-        self.assertIsNone(collectors.sanitize_audit_text("API_TOKEN=supersecret123 ./deploy.sh"))
-        self.assertIsNone(collectors.sanitize_audit_text("echo my_password_is_123"))
-        self.assertIsNone(collectors.sanitize_audit_text("open https://mail.example.com"))
-        self.assertIsNone(collectors.sanitize_audit_text("open https://login.example.com/oauth"))
+    def test_sanitize_audit_text_keeps_only_program_name(self):
+        self.assertEqual(collectors.sanitize_audit_text("git status"), "git")
+        self.assertEqual(collectors.sanitize_audit_text(": 1700000000:0;/usr/bin/ls -la"), "ls")
+        self.assertEqual(collectors.sanitize_audit_text("FOO=bar make build"), "make")
+        self.assertIsNone(collectors.sanitize_audit_text("   "))
+        self.assertIsNone(collectors.sanitize_audit_text("slack-desktop"))
+        for line in (
+            "curl -u admin:S3cretPassw0rd https://intranet.example.com/api",
+            "psql postgres://app:Sup3rS3cret@db.internal:5432/prod",
+            "redis-cli -h cache.internal -a Sup3rS3cretRedis",
+            "ldapsearch -x -D cn=admin,dc=corp -w AdminLdapPw77 -H ldap://dc1",
+            "gpg --batch --passphrase Correct-Horse-Battery --decrypt backup.gpg",
+            "echo 'Sup3rS3cretSudo' | sudo -S systemctl restart nginx",
+            "openssl enc -aes-256-cbc -in db.sql -out db.enc -k MyEncKey9981",
+            "mongo mongodb://root:R00tMongoPw@db.internal/admin",
+            "aws configure set aws_access_key_id AKIAIOSFODNN7EXAMPLE",
+            "export ANTHROPIC_API=sk-ant-api03-AAAAAAAAAAAAAAAAAAAA",
+            "smbclient //fs01/share -U corp\\\\alice%Winter2026!",
+        ):
+            result = collectors.sanitize_audit_text(line)
+            self.assertNotIn(" ", result)
+            self.assertEqual(result, line.split()[0])
 
     def test_application_audit_collects_approved_sessions_and_sanitized_history(self):
         class FakeProc:
@@ -184,5 +196,5 @@ class AgentTest(unittest.TestCase):
                     patch.object(collectors.psutil, "process_iter", return_value=[FakeProc("bash")]):
                 second = collectors.application_audit(offsets)
             summaries = [r["summary"] for r in second]
-            self.assertIn("git diff", summaries)
+            self.assertIn("git", summaries)
             self.assertFalse(any("secret" in s for s in summaries))

@@ -308,29 +308,23 @@ def stop_keyboard_monitor() -> None:
 
 
 APPROVED_AUDIT_APPS = ("firefox", "chrome", "chromium", "kitty", "konsole", "bash", "zsh")
-_SENSITIVE_AUDIT = re.compile(
-    r"(?:password|passwd|secret|token|api[_-]?key|authorization|bearer\s|cookie|private[_-]?key|"
-    r"sshpass|-----begin|mail\.|webmail\.|login\.|auth\.|oauth|sso\.|whatsapp|telegram|discord|slack|teams)",
-    re.I,
-)
-_URL_QUERY = re.compile(r"(https?://[^\s?#]+)[?#][^\s]*", re.I)
-_URL_CRED = re.compile(r"(https?://)[^\s/@]+:[^\s/@]+@", re.I)
-_ENV_ASSIGN = re.compile(r"\b([A-Z0-9_]*(?:PASS|SECRET|TOKEN|KEY|AUTH)[A-Z0-9_]*)=([^\s]+)", re.I)
+_SENSITIVE_AUDIT = re.compile(r"(?:slack|teams|whatsapp|telegram|discord|webmail|oauth)", re.I)
+_PROGRAM_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,63}")
 
 
 def sanitize_audit_text(text: str) -> str | None:
-    """Return a sanitized plain-text audit summary, or None if it contains private/credential content."""
+    """Return only the program name of a shell history line; arguments are never kept."""
     cleaned = text.strip()
-    if not cleaned:
-        return None
     if cleaned.startswith(": ") and ";" in cleaned:
         cleaned = cleaned.split(";", 1)[1].strip()
-    cleaned = _URL_CRED.sub(r"\1[REDACTED]@", cleaned)
-    cleaned = _URL_QUERY.sub(r"\1", cleaned)
-    cleaned = _ENV_ASSIGN.sub(r"\1=[REDACTED]", cleaned)
-    if _SENSITIVE_AUDIT.search(cleaned):
+    for token in cleaned.split():
+        if "=" in token:
+            continue
+        name = token.rsplit("/", 1)[-1]
+        if _PROGRAM_NAME.fullmatch(name) and not _SENSITIVE_AUDIT.search(name):
+            return label(name)
         return None
-    return label(cleaned)
+    return None
 
 
 def application_audit(offsets: dict[str, int], excluded=()):

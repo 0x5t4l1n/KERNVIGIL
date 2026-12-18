@@ -39,7 +39,7 @@ Traditional endpoint monitoring tools either require heavy self-hosted server in
 - **System & Application Health**: CPU%, memory%, swap%, temperature sensors, disk usage & I/O, network throughput, battery health, firewall & systemd service states, and allowlisted process resource usage (`*` or explicit list) with exclusions.
 - **Package & Security Monitoring**: Cached security vs. general update counts (`dnf`, `apt`, `pacman`), `sshd` brute-force detection, `/etc` SHA-256 integrity checks, and scheduled offline alerts.
 - **Aggregate Input Activity**: Opt-in, consent-gated keystroke counts, typing speed, mouse clicks/moves, active/idle duration, and Wayland/X11 session detection.
-- **Enterprise Application Audit**: Opt-in, sanitized plain-text audit records for approved browsers (`firefox`, `chrome`, `chromium`) and terminals (`kitty`, `konsole`, `bash`, `zsh`), redacting credentials and dropping private communications.
+- **Enterprise Application Audit**: Opt-in, sanitized plain-text audit records for approved browsers (`firefox`, `chrome`, `chromium`) and terminals (`kitty`, `konsole`, `bash`, `zsh`), sending only program names from shell history, never arguments.
 - **Fleet Governance**: 15-minute one-time enrollment codes, public IP tracking, bulk policy/group assignment, configurable monitoring hours (`schedule`), custom retention (`telemetryDays`, `auditDays`, `keyboardDays`, `auditEventsDays`), CSV/JSON reports, and employee self-inspection (`kernvigil inspect`).
 
 ## Supported Operating Systems

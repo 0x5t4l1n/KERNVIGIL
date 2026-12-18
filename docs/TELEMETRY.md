@@ -40,4 +40,4 @@ KernVigil collects only structured, schema-validated telemetry defined in `share
 ### 6. Enterprise Application Audit (`application_audit`)
 - **Difference from system-wide monitoring**: Restricted exclusively to approved browsers and terminals (`firefox`, `chrome`, `chromium`, `kitty`, `konsole`, `bash`, `zsh`) and gated by `--audit-consent`.
 - **Collected**: Sanitized plain-text `summary`, `application`, `kind` (`command` | `session` | `domain`), and `durationSeconds`.
-- **Sanitization**: Strips URL query/fragment parameters, redacts inline secrets, and drops lines matching passwords, tokens, auth domains, or private messaging services.
+- **Sanitization**: Only the program name (first command word) of each shell history line is sent. Arguments, URLs and environment values are never collected.
