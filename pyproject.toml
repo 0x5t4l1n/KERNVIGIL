@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kernvigil"
-version = "1.0.0rc2"
+version = "1.0.0rc3"
 description = "Linux endpoint telemetry agent for KernVigil"
 readme = "README.md"
 license = "MIT"
